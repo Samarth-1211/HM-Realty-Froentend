@@ -87,10 +87,15 @@ export function useCreateLead() {
     mutationFn: (payload: CreateLeadManualPayload) => leadsApi.createManual(payload),
     onSuccess: (lead) => {
       if (lead.deduplicated) {
+        // Older backends: no new lead was created.
         toast.info(`${lead.fullName} is already in the CRM as ${formatLeadNumber(lead.leadNumber)}`, {
-          description: lead.reopened
-            ? 'No duplicate was created — the lost lead has been reopened and this enquiry added to its timeline.'
-            : 'No duplicate was created — this enquiry was added to the existing lead’s timeline.',
+          description: 'This enquiry was added to the existing lead’s timeline.',
+        })
+      } else if (lead.isReEnquiry) {
+        toast.success(`Lead added as ${formatLeadNumber(lead.leadNumber)} — marked as a re-enquiry`, {
+          description: lead.previousLead
+            ? `This number already had lead ${formatLeadNumber(lead.previousLead.leadNumber)} (${lead.previousLead.fullName}).`
+            : 'This number was already in the CRM.',
         })
       } else {
         toast.success('Lead added')

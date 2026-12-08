@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { PlatformIcon } from '@/components/integrations/platform-icon'
 import { IntegrationModal } from '@/components/integrations/integration-modal'
+import { HeldPortalLeads } from '@/components/integrations/held-portal-leads'
 import { WhatsAppMark } from '@/components/integrations/whatsapp-mark'
 import { WhatsAppIntegrationModal } from '@/components/integrations/whatsapp-integration-modal'
 import { usePlatformIntegrations } from '@/hooks/queries/use-platform-integrations'
@@ -79,6 +80,8 @@ export function IntegrationsPage() {
           tone="sky"
         />
       </div>
+
+      {canEdit && <HeldPortalLeads />}
 
       <div className="mb-8">
         <h3 className="mb-3 text-sm font-semibold text-slate-700">Messaging</h3>

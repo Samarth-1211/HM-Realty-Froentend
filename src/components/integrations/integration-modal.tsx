@@ -284,7 +284,7 @@ export function IntegrationModal(props: Props) {
           title={props.integration.isActive ? `Deactivate ${meta.label}?` : `Reactivate ${meta.label}?`}
           description={
             props.integration.isActive
-              ? `New leads sent from ${meta.label} will be rejected until you reactivate this integration. Existing leads are not affected, and the webhook URL and secret stay the same.`
+              ? `Leads ${meta.label} sends while it is off are not added to the CRM — they are kept under “Leads not saved” on this page, and you can retry them after you reactivate it. Only deactivate if you have stopped working with ${meta.label}. Existing leads are not affected, and the webhook URL and secret stay the same.`
               : `${meta.label} will start accepting leads again on the existing webhook URL and secret.`
           }
           confirmLabel={props.integration.isActive ? 'Deactivate' : 'Reactivate'}

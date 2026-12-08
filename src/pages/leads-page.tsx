@@ -24,6 +24,7 @@ import { BulkDeleteLeadsDialog, type SheetToDelete } from '@/components/leads/bu
 import { LeadEditModal } from '@/components/leads/lead-edit-modal'
 import { ImportLeadsModal } from '@/components/leads/import-leads-modal'
 import { LeadChannelBadge } from '@/components/leads/lead-channel-badge'
+import { ReEnquiryBadge } from '@/components/leads/re-enquiry-badge'
 import { LeadStatusFilter } from '@/components/leads/lead-status-filter'
 import { LeadDateRangeFilter } from '@/components/leads/lead-date-range-filter'
 import { useHandedOverLeads, useLeads, useMarkLeadsSeenWhileOpen } from '@/hooks/queries/use-leads'
@@ -39,7 +40,7 @@ import {
   matchesLeadStatusFilter,
   parseLeadStatusFilter,
 } from '@/lib/lead-channel'
-import { LeadIntakeChannel, LeadSource, UserRole, type Lead } from '@/types'
+import { LeadIntakeChannel, LeadSource, LeadStatus, UserRole, type Lead } from '@/types'
 import type { LeadsSearch } from '@/router'
 import { formatDate, formatDateTime, formatEnumLabel, formatLeadNumber, formatLeadPhones } from '@/lib/utils'
 
@@ -57,6 +58,7 @@ export function LeadsPage() {
     channel = '',
     sheet = '',
     mine: onlyMine = false,
+    unassigned: onlyUnassigned = false,
     from = '',
     to = '',
     project = '',
@@ -112,6 +114,7 @@ export function LeadsPage() {
         (!channel || l.intakeChannel === channel) &&
         (!sheet || l.importBatchId === sheet) &&
         (!onlyMine || l.assignedToId === currentUser?.id) &&
+        (!onlyUnassigned || (!l.assignedToId && l.status !== LeadStatus.LOST && l.status !== LeadStatus.CONVERTED)) &&
         matchesLeadDateRange(l, from, to) &&
         (!query ||
           `${l.fullName} ${formatLeadPhones(l)} ${leadProjects(l)
@@ -120,7 +123,7 @@ export function LeadsPage() {
             .toLowerCase()
             .includes(query)),
     )
-  }, [allLeads, q, status, source, channel, sheet, onlyMine, from, to, currentUser?.id])
+  }, [allLeads, q, status, source, channel, sheet, onlyMine, onlyUnassigned, from, to, currentUser?.id])
   const counts = useLeadProjectLocationCounts(beforeProjectFilters, project, location)
 
   const filtered = useMemo(() => {
@@ -170,7 +173,7 @@ export function LeadsPage() {
         <div className="whitespace-nowrap">
           <p className="font-medium text-slate-800">{l.fullName}</p>
           <p className="text-xs text-slate-400">
-            {formatLeadNumber(l.leadNumber)} · {l.phone}
+            {formatLeadNumber(l.leadNumber)} · {l.phone || <span className="font-medium text-amber-600">No phone</span>}
           </p>
           {l.viewOnly && <ViewOnlyTag className="mt-1" />}
         </div>
@@ -191,6 +194,7 @@ export function LeadsPage() {
         <div className="flex flex-col items-start gap-1">
           <span className="text-slate-500">{formatEnumLabel(l.source)}</span>
           <LeadChannelBadge lead={l} />
+          <ReEnquiryBadge lead={l} />
         </div>
       ),
     },
@@ -423,6 +427,16 @@ export function LeadsPage() {
             >
               <option value="">My team’s leads</option>
               <option value="mine">Assigned to me</option>
+            </Select>
+          )}
+          {!isManager && canAssign && (
+            <Select
+              value={onlyUnassigned ? 'unassigned' : ''}
+              onChange={(e) => changeFilter({ unassigned: e.target.value === 'unassigned' || undefined })}
+              className="sm:max-w-[190px]"
+            >
+              <option value="">Assigned or not</option>
+              <option value="unassigned">Unassigned only</option>
             </Select>
           )}
           <LeadDateRangeFilter

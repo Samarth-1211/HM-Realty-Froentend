@@ -597,6 +597,11 @@ export interface Lead {
   importBatchId: string | null
   /** Who provided the lead, when it came from an Admin's Excel upload. */
   importBatch?: LeadImportBatchSummary | null
+  /** The number was already in the CRM when this lead came in — every enquiry is saved as its own lead. */
+  isReEnquiry: boolean
+  previousLeadId: string | null
+  /** The latest earlier lead with the same number (null if none, or it was deleted). */
+  previousLead?: LeadReEnquirySummary | null
   progressStage: LeadProgressStage | null
   progressStageNote: string | null
   leadNumber: number
@@ -765,8 +770,20 @@ export interface LeadSiteVisit {
   createdBy: { id: string; firstName: string; lastName: string }
 }
 
+/** Another lead of the same person, as linked by a re-enquiry. */
+export interface LeadReEnquirySummary {
+  id: string
+  leadNumber: number
+  fullName: string
+  status: LeadStatus
+  source: LeadSource
+  createdAt: string
+}
+
 export interface LeadWithActivity extends Lead {
   activityLogs: LeadActivityLog[]
+  /** Later leads saved when this person enquired again, oldest first. */
+  reEnquiries: LeadReEnquirySummary[]
   /** A non-zero count means there's a WhatsApp chat to show, whatever the lead's source. */
   _count: { whatsappMessages: number }
   /** The Click-to-WhatsApp ad the lead's first message came from, if any. `projectId` null = the ad isn't linked yet. */
@@ -806,11 +823,16 @@ export interface MapAdSourceResult {
 }
 
 /**
- * POST /leads/manual response. When the phone number already belongs to a
- * lead, no new lead is created: the existing one comes back with
- * `deduplicated: true` (and `reopened: true` if it was lost).
+ * POST /leads/manual response. The lead is always created; when the number
+ * already belonged to a lead, it is marked as a re-enquiry and that earlier
+ * lead comes back as `previousLead`. (`deduplicated`/`reopened` are always
+ * false now — older backends set them when no lead was created.)
  */
-export type CreateLeadManualResult = Lead & { deduplicated: boolean; reopened: boolean }
+export type CreateLeadManualResult = Lead & {
+  deduplicated: boolean
+  reopened: boolean
+  previousLead?: Pick<LeadReEnquirySummary, 'id' | 'leadNumber' | 'fullName'> | null
+}
 
 export interface TeamSummaryItem {
   userId: string

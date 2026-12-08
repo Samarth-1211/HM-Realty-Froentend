@@ -8,6 +8,7 @@ import { StatCard } from '@/components/dashboard/stat-card'
 import { StatusDonut } from '@/components/dashboard/status-donut'
 import { RecentLeadsTable } from '@/components/dashboard/recent-leads-table'
 import { LeadAllocationCard } from '@/components/dashboard/lead-allocation-card'
+import { LeadAlerts } from '@/components/dashboard/lead-alerts'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { ButtonLink } from '@/components/ui/button-link'
 import { PageLoader } from '@/components/ui/spinner'
@@ -34,6 +35,8 @@ export function AdminDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
+      <LeadAlerts />
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Managers" value={managers?.length ?? 0} icon={UserCog} tone="brand" delay={0} link={{ to: '/managers' }} />
         <StatCard label="Projects" value={projects?.length ?? 0} icon={FolderKanban} tone="violet" delay={0.05} link={{ to: '/projects' }} />

@@ -15,7 +15,7 @@ export function RecentLeadsTable({ leads, isLoading }: { leads: Lead[]; isLoadin
       render: (l) => (
         <div>
           <p className="font-medium text-slate-800">{l.fullName}</p>
-          <p className="text-xs text-slate-400">{l.phone}</p>
+          <p className="text-xs text-slate-400">{l.phone || 'No phone'}</p>
         </div>
       ),
     },

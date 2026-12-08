@@ -21,6 +21,7 @@ import {
   uploadedByLabel,
 } from '@/lib/lead-channel'
 import { LeadChannelBadge } from '@/components/leads/lead-channel-badge'
+import { ReEnquiryBadge } from '@/components/leads/re-enquiry-badge'
 import { LeadDateRangeFilter } from '@/components/leads/lead-date-range-filter'
 import { LeadStatusFilter } from '@/components/leads/lead-status-filter'
 import { LeadStageBadge, ViewOnlyTag } from '@/components/leads/lead-cells'
@@ -163,6 +164,7 @@ export function LeadSheetPage() {
       cell: (l) => (
         <span className="flex flex-col items-start gap-0.5">
           <LeadChannelBadge lead={l} />
+          <ReEnquiryBadge lead={l} />
           {uploadedByLabel(l) && <span className="text-xs text-slate-500">{uploadedByLabel(l)}</span>}
         </span>
       ),

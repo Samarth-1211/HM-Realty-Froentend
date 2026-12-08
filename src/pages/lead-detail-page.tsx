@@ -25,6 +25,7 @@ import {
   UserPlus,
   UserRound,
   Wallet,
+  Repeat,
 } from 'lucide-react'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -39,6 +40,7 @@ import { getRemarkHistory, RemarkHistory } from '@/components/leads/remark-histo
 import { DeleteLeadDialog } from '@/components/leads/delete-lead-dialog'
 import { LeadEditModal } from '@/components/leads/lead-edit-modal'
 import { LeadChannelBadge } from '@/components/leads/lead-channel-badge'
+import { ReEnquiryBadge } from '@/components/leads/re-enquiry-badge'
 import { canEditLeadRecord, canManageLeadRecord, uploaderRoleLabel } from '@/lib/lead-channel'
 import { TaskFormModal } from '@/components/tasks/task-form-modal'
 import { ShareToLeadModal } from '@/components/leads/share-to-lead-modal'
@@ -58,7 +60,7 @@ import {
   VISIT_STATUS_LABELS,
 } from '@/lib/constants'
 import { LeadIntakeChannel, LeadStatus, UserRole } from '@/types'
-import { formatCurrency, formatDate, formatDateTime, formatEnumLabel, formatLeadBudget, formatLeadPlotSize } from '@/lib/utils'
+import { formatCurrency, formatDate, formatDateTime, formatEnumLabel, formatLeadBudget, formatLeadNumber, formatLeadPlotSize } from '@/lib/utils'
 
 const ACTIVITY_LABELS: Record<string, string> = {
   CREATED: 'Lead created',
@@ -113,7 +115,7 @@ export function LeadDetailPage() {
       label: 'Assigned to',
       value: lead.assignedTo ? `${lead.assignedTo.firstName} ${lead.assignedTo.lastName}` : 'Unassigned',
     },
-    { icon: Phone, label: 'Phone', value: lead.phone },
+    { icon: Phone, label: 'Phone', value: lead.phone || 'No phone number — check the portal for it' },
     ...((lead.alternatePhones ?? []).length
       ? [{ icon: Phone, label: 'Other numbers', value: lead.alternatePhones.join(', ') }]
       : []),
@@ -141,6 +143,7 @@ export function LeadDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm text-slate-500">{formatEnumLabel(lead.source)} lead</p>
               <LeadChannelBadge lead={lead} />
+              <ReEnquiryBadge lead={lead} />
               {lead.status === LeadStatus.IN_PROGRESS && lead.progressStage && (
                 <Badge variant="brand">
                   {lead.progressStage === 'OTHER' ? lead.progressStageNote : LEAD_PROGRESS_STAGE_LABELS[lead.progressStage]}
@@ -237,6 +240,47 @@ export function LeadDetailPage() {
                         </>
                       )}
                     </p>
+                  )}
+                </div>
+              </div>
+            )}
+            {(lead.isReEnquiry || lead.reEnquiries?.length > 0) && (
+              <div className="flex items-start gap-3 rounded-xl bg-sky-50 p-3">
+                <Repeat className="mt-0.5 size-4 shrink-0 text-sky-500" />
+                <div className="flex flex-col gap-1">
+                  {lead.isReEnquiry && (
+                    <>
+                      <p className="text-xs font-medium text-sky-600">Re-enquiry — this number was already in the CRM</p>
+                      {lead.previousLead ? (
+                        <p className="text-sm text-slate-700">
+                          Earlier lead{' '}
+                          <Link
+                            to="/leads/$leadId"
+                            params={{ leadId: lead.previousLead.id }}
+                            className="font-medium text-brand-600 hover:underline"
+                          >
+                            {formatLeadNumber(lead.previousLead.leadNumber)}
+                          </Link>{' '}
+                          · {formatEnumLabel(lead.previousLead.source)} · {formatEnumLabel(lead.previousLead.status)} ·{' '}
+                          {formatDate(lead.previousLead.createdAt)}
+                        </p>
+                      ) : (
+                        <p className="text-sm text-slate-700">The earlier lead has since been deleted.</p>
+                      )}
+                    </>
+                  )}
+                  {lead.reEnquiries?.length > 0 && (
+                    <>
+                      <p className="text-xs font-medium text-sky-600">Enquired again later</p>
+                      {lead.reEnquiries.map((r) => (
+                        <p key={r.id} className="text-sm text-slate-700">
+                          <Link to="/leads/$leadId" params={{ leadId: r.id }} className="font-medium text-brand-600 hover:underline">
+                            {formatLeadNumber(r.leadNumber)}
+                          </Link>{' '}
+                          · {formatEnumLabel(r.source)} · {formatEnumLabel(r.status)} · {formatDate(r.createdAt)}
+                        </p>
+                      ))}
+                    </>
                   )}
                 </div>
               </div>

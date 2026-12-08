@@ -190,6 +190,8 @@ export interface LeadsSearch {
   location?: string
   /** 'handed': the "Assigned by me" tab. */
   view?: 'handed'
+  /** Only open leads nobody is assigned to (the dashboard's alert links here). */
+  unassigned?: boolean
 }
 
 const leadsRoute = createRoute({
@@ -213,6 +215,7 @@ const leadsRoute = createRoute({
       project: text(search.project),
       location: text(search.location),
       view: search.view === 'handed' ? 'handed' : undefined,
+      unassigned: search.unassigned === true || search.unassigned === 'true' ? true : undefined,
     }
   },
 })

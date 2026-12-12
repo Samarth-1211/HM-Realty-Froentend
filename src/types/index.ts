@@ -141,6 +141,14 @@ export const NotificationType = {
   TARGET_MISSED: 'TARGET_MISSED',
   /** An Admin or Manager sent a warning about a target. */
   TARGET_WARNING: 'TARGET_WARNING',
+  /** A lead was won — status moved to CONVERTED. */
+  LEAD_CONVERTED: 'LEAD_CONVERTED',
+  /** A site visit was booked for a lead. */
+  SITE_VISIT_SCHEDULED: 'SITE_VISIT_SCHEDULED',
+  /** A lead has sat with someone untouched for too long. */
+  LEAD_STALE: 'LEAD_STALE',
+  /** An employee reached a target. */
+  TARGET_ACHIEVED: 'TARGET_ACHIEVED',
 } as const
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
 
@@ -771,6 +779,11 @@ export interface LeadSiteVisit {
 }
 
 /** Another lead of the same person, as linked by a re-enquiry. */
+/**
+ * An earlier or later enquiry from the same person. `assignedTo` is who was
+ * on that enquiry — what you look at before handing the repeat to someone
+ * else (null if it was never assigned, or the account has since been deleted).
+ */
 export interface LeadReEnquirySummary {
   id: string
   leadNumber: number
@@ -778,6 +791,14 @@ export interface LeadReEnquirySummary {
   status: LeadStatus
   source: LeadSource
   createdAt: string
+  assignedAt: string | null
+  assignedTo: {
+    id: string
+    firstName: string
+    lastName: string
+    role: string
+    isActive: boolean
+  } | null
 }
 
 export interface LeadWithActivity extends Lead {

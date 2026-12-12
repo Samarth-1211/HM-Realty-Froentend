@@ -1,6 +1,6 @@
 import { Repeat } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { formatLeadNumber } from '@/lib/utils'
+import { formatDate, formatLeadNumber } from '@/lib/utils'
 import type { Lead } from '@/types'
 
 /**
@@ -9,8 +9,15 @@ import type { Lead } from '@/types'
  */
 export function ReEnquiryBadge({ lead }: { lead: Pick<Lead, 'isReEnquiry' | 'previousLead'> }) {
   if (!lead.isReEnquiry) return null
-  const title = lead.previousLead
-    ? `Enquired before — earlier lead ${formatLeadNumber(lead.previousLead.leadNumber)}`
+  const earlier = lead.previousLead
+  // Who had the earlier enquiry belongs in the hover text: it is what decides
+  // whether this one should go to the same person again or to someone else.
+  const handler = earlier?.assignedTo
+  const title = earlier
+    ? [
+        `Enquired before — lead ${formatLeadNumber(earlier.leadNumber)} on ${formatDate(earlier.createdAt)}`,
+        handler ? `was with ${handler.firstName} ${handler.lastName}` : 'was never assigned',
+      ].join(', ')
     : 'Enquired before — this number was already in the CRM'
   return (
     <span title={title}>

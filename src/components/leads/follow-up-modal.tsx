@@ -4,6 +4,7 @@ import { Field, Input, Label } from '@/components/ui/input'
 import { Select, Textarea } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { useUpdateLeadFollowUp } from '@/hooks/queries/use-leads'
+import { useNow } from '@/hooks/use-now'
 import { useAuthStore } from '@/store/auth-store'
 import {
   BOOKING_STATUS_LABELS,
@@ -67,6 +68,8 @@ export function FollowUpModal({ open, onClose, lead }: { open: boolean; onClose:
   const [visitReminders, setVisitReminders] = useState<number[]>(DEFAULT_REMINDER_OFFSETS)
   const [remindersTouched, setRemindersTouched] = useState({ followUp: false, visit: false })
   const currentUserId = useAuthStore((s) => s.user?.id)
+  // Ticks, so a date typed as "a minute from now" stops counting as ahead once it passes.
+  const now = useNow()
 
   useEffect(() => {
     if (!open) return
@@ -91,7 +94,7 @@ export function FollowUpModal({ open, onClose, lead }: { open: boolean; onClose:
   }, [open, lead])
 
   // A task is only made for a date still ahead, and for a visit that's booked.
-  const isAhead = (v: string) => !!v && new Date(v).getTime() > Date.now()
+  const isAhead = (v: string) => !!v && new Date(v).getTime() > now
   const followUpTaskDue = isAhead(nextFollowUpAt)
   const visitTaskDue = isAhead(siteVisitDate) && visitStatus !== VisitStatus.DONE && visitStatus !== VisitStatus.CANCELLED
   // Whose To-Do it lands in: the lead's assignee (yours, on your own lead).

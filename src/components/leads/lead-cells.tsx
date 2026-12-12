@@ -1,6 +1,7 @@
 import { CalendarClock, Eye, MapPin } from 'lucide-react'
 import { StatusPill } from '@/components/ui/badge'
 import { LEAD_STATUS_COLORS } from '@/lib/constants'
+import { useNow } from '@/hooks/use-now'
 import { bookedVisitAt, leadProjects, leadStageLabel } from '@/lib/lead-view'
 import { cn, formatDateTime } from '@/lib/utils'
 import { LeadStatus, type Lead } from '@/types'
@@ -14,10 +15,13 @@ const OPEN_STATUSES: string[] = [LeadStatus.NEW, LeadStatus.ASSIGNED, LeadStatus
 
 /** The next follow-up (red once it's overdue on an open lead) and, when one is booked, the site visit. */
 export function LeadNextStep({ lead }: { lead: Pick<Lead, 'status' | 'nextFollowUpAt' | 'siteVisitDate' | 'visitStatus'> }) {
+  // Ticks on its own, so a follow-up turns red the moment it is due rather than
+  // waiting for the next poll to re-render the row.
+  const now = useNow()
   const visitAt = bookedVisitAt(lead)
   if (!lead.nextFollowUpAt && !visitAt) return <span className="text-slate-400">—</span>
   const overdue =
-    !!lead.nextFollowUpAt && OPEN_STATUSES.includes(lead.status) && new Date(lead.nextFollowUpAt).getTime() < Date.now()
+    !!lead.nextFollowUpAt && OPEN_STATUSES.includes(lead.status) && new Date(lead.nextFollowUpAt).getTime() < now
   return (
     <div className="flex flex-col gap-0.5 whitespace-nowrap text-xs">
       {lead.nextFollowUpAt && (

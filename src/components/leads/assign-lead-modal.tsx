@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { useAssignablePeople } from '@/hooks/queries/use-assignable-people'
 import { useAssignLead, useBulkAssignLeads } from '@/hooks/queries/use-leads'
 import { useAuthStore } from '@/store/auth-store'
+import { formatDate, formatEnumLabel, formatLeadNumber } from '@/lib/utils'
 import type { Lead } from '@/types'
 
 /**
@@ -52,6 +53,11 @@ export function AssignLeadModal({
 
   const isHandover = peerIds.has(selected)
   const pending = assign.isPending || bulkAssign.isPending
+  // On a repeat enquiry, who handled it last time is the thing worth knowing
+  // before picking — either to keep the relationship or deliberately move it on.
+  const earlier = !isBulk && targets[0].isReEnquiry ? targets[0].previousLead : null
+  const previousHandler = earlier?.assignedTo ?? null
+  const pickedSameAgain = !!previousHandler && selected === previousHandler.id
 
   const submit = () => {
     if (isBulk) {
@@ -86,6 +92,15 @@ export function AssignLeadModal({
       size="sm"
     >
       <div className="flex flex-col gap-4">
+        {earlier && (
+          <p className="rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-900">
+            <span className="font-medium">Enquired before</span> on {formatDate(earlier.createdAt)} (
+            {formatLeadNumber(earlier.leadNumber)} · {formatEnumLabel(earlier.status)}) —{' '}
+            {previousHandler
+              ? `it was with ${previousHandler.firstName} ${previousHandler.lastName}${previousHandler.isActive ? '' : ', who is no longer active'}.`
+              : 'it was never assigned to anyone.'}
+          </p>
+        )}
         <Select value={selected} onChange={(e) => setSelected(e.target.value)}>
           <option value="">{isBulk ? 'Select who takes these leads…' : 'Select who takes this lead…'}</option>
           {groups.map(
@@ -101,6 +116,11 @@ export function AssignLeadModal({
               ),
           )}
         </Select>
+        {pickedSameAgain && (
+          <p className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700">
+            That is the same person who had the earlier enquiry — fine if you want to keep it with them.
+          </p>
+        )}
         {isHandover && (
           <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
             {isBulk ? 'The leads move' : 'The lead moves'} to that manager, and you and your team will no longer see{' '}

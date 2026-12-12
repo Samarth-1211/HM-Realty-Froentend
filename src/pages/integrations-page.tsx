@@ -10,6 +10,7 @@ import { IntegrationModal } from '@/components/integrations/integration-modal'
 import { HeldPortalLeads } from '@/components/integrations/held-portal-leads'
 import { WhatsAppMark } from '@/components/integrations/whatsapp-mark'
 import { WhatsAppIntegrationModal } from '@/components/integrations/whatsapp-integration-modal'
+import { StaffAlertsCard } from '@/components/integrations/staff-alerts-card'
 import { usePlatformIntegrations } from '@/hooks/queries/use-platform-integrations'
 import { useWhatsAppIntegration } from '@/hooks/queries/use-whatsapp-integration'
 import { useAuthStore } from '@/store/auth-store'
@@ -91,6 +92,11 @@ export function IntegrationsPage() {
           canEdit={canEdit}
           onOpen={() => setDialog({ type: 'whatsapp' })}
         />
+        {canEdit && (
+          <div className="mt-3">
+            <StaffAlertsCard />
+          </div>
+        )}
       </div>
 
       {categories.map((category) => (

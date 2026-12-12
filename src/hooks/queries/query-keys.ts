@@ -67,6 +67,10 @@ export const queryKeys = {
   leadAllocation: {
     settings: ['lead-allocation', 'settings'] as const,
   },
+  staffAlerts: {
+    all: ['staff-alerts'] as const,
+    templates: ['staff-alerts', 'templates'] as const,
+  },
   whatsappIntegration: {
     detail: ['whatsapp-integration'] as const,
   },
